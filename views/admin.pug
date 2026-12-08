@@ -18,3 +18,8 @@ block content
                 p.text-display-2 Build the important stuff.
             section.next-steps-section
                 h2.text-heading-1 Next steps for you
+                br
+                h2.text-heading-1 Organizations:
+                    ul
+                    each item in organizations
+                        li= item.name + 'code: ' + item.code                     

@@ -4,8 +4,12 @@ dotenv.config();
 import { setupKinde, protectRoute, getUser, GrantType } from "@kinde-oss/kinde-node-express";
 import express from "express";
 
+import { Users, Organizations, init } from "@kinde/management-api-js";
+init();
+
 const app = express();
 const port = 3000;
+
 app.use(express.static("public"));
 const config = {
   grantType: GrantType.AUTHORIZATION_CODE,
@@ -23,6 +27,8 @@ const client = setupKinde(config, app);
 
 app.get("/", async (req, res) => {
   if (await client.isAuthenticated(req)) {
+    // I'm getting here the Organization code from the client object.
+    console.log(await client.getOrganization(req));
     res.redirect("/admin");
   } else {
     res.render("index", {
@@ -32,10 +38,20 @@ app.get("/", async (req, res) => {
   }
 });
 
-app.get("/admin", protectRoute, getUser, (req, res) => {
+app.get("/admin", protectRoute, getUser, async (req, res) => {
+
+  const { users } = await Users.getUsers();
+  const { organizations } = await Organizations.getOrganizations();
+
+  console.log("User:");
+  console.log(users);
+  console.log("Organizations:");
+  console.log(organizations);
+
   res.render("admin", {
     title: "Admin",
     user: req.user,
+    organizations: organizations
   });
 });
 
